@@ -22,8 +22,7 @@ export default function RootLayout({
           </Link>
           <nav aria-label="Điều hướng chính">
             <Link href="/library">Thư viện</Link>
-            <Link href="/dashboard">Tài khoản</Link>
-            <Link className="nav-cta" href="/contribute">Đóng góp đề cương</Link>
+            <Link className="nav-cta" href="/contribute">Đóng góp</Link>
           </nav>
         </header>
         <main>{children}</main>

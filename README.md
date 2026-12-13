@@ -1,14 +1,15 @@
 # Ôn Thi
 
-MVP full-stack cho web ôn thi: Next.js App Router, Supabase Auth/Postgres/Storage. Nội dung do admin hoặc người dùng đóng góp; bài đóng góp của người dùng phải được admin duyệt. Trắc nghiệm được tự chấm, tự luận hiển thị rubric để người học tự đối chiếu, flashcard có thể lật để xem đáp án. Tiến độ được lưu trên thiết bị hiện tại. Chấm AI chưa bật để giữ chi phí giai đoạn đầu ở mức 0đ.
+MVP full-stack cho web ôn thi: Next.js App Router, Supabase Auth/Postgres/Storage. Khách có thể xem thư viện và làm bài không cần đăng nhập; tiến độ được lưu trên thiết bị hiện tại. Có sẵn nội dung học thử để kiểm tra luồng học ngay cả khi chưa cấu hình Supabase. Nội dung do admin hoặc người dùng đóng góp; gửi đề cương và quản trị vẫn cần tài khoản, bài đóng góp phải được admin duyệt. Trắc nghiệm được tự chấm, tự luận hiển thị rubric để người học tự đối chiếu, flashcard có thể lật để xem đáp án. Chấm AI chưa bật để giữ chi phí giai đoạn đầu ở mức 0đ.
 
 ## Chạy local
 
 1. Cài Node.js 20.9 trở lên.
-2. Tạo project Supabase mới và chạy toàn bộ `supabase/schema.sql` trong SQL Editor.
-3. Sao chép `.env.example` thành `.env.local`, điền Project URL và anon/public key từ Supabase.
-4. Trong Supabase Auth, cấu hình Site URL thành `http://localhost:3000` và thêm redirect URL `http://localhost:3000/auth/callback`.
-5. Chạy `npm install`, sau đó `npm run dev`.
+2. Có thể chạy trang chủ, thư viện và nội dung học thử mà chưa cần Supabase.
+3. Để bật đăng ký tài khoản, đóng góp đề cương và nội dung thật, tạo project Supabase mới và chạy toàn bộ `supabase/schema.sql` trong SQL Editor.
+4. Sao chép `.env.example` thành `.env.local`, điền Project URL và anon/public key từ Supabase.
+5. Trong Supabase Auth, cấu hình Site URL thành `http://localhost:3000` và thêm redirect URL `http://localhost:3000/auth/callback`.
+6. Chạy `npm install`, sau đó `npm run dev`.
 
 ## Tạo admin đầu tiên
 

@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { findDemoQuestion } from "@/lib/demo-catalog";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -67,6 +68,18 @@ export async function checkQuestionAnswer(data: FormData) {
     return { error: "Chọn một đáp án trước khi kiểm tra." };
   }
 
+  const demoQuestion = findDemoQuestion(questionId);
+  if (demoQuestion) {
+    if (demoQuestion.type !== "multiple_choice" || !demoQuestion.options.includes(selectedAnswer)) {
+      return { error: "Lựa chọn không hợp lệ." };
+    }
+    return {
+      correct: selectedAnswer === demoQuestion.answerKey,
+      answerKey: demoQuestion.answerKey,
+      explanation: demoQuestion.explanation,
+    };
+  }
+
   const supabase = await createClient();
   const { data: question, error: questionError } = await supabase
     .from("questions")
@@ -101,6 +114,12 @@ export async function checkQuestionAnswer(data: FormData) {
 export async function revealFlashcard(data: FormData) {
   const questionId = formString(data, "question_id");
   if (!questionId) return { error: "Không tìm thấy flashcard." };
+
+  const demoQuestion = findDemoQuestion(questionId);
+  if (demoQuestion) {
+    if (demoQuestion.type !== "flashcard") return { error: "Không tìm thấy flashcard." };
+    return { answer: demoQuestion.answerKey || "" };
+  }
 
   const supabase = await createClient();
   const { data: question, error: questionError } = await supabase
