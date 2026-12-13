@@ -1,13 +1,17 @@
 import { signOut } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import SupabaseSetupNotice from "@/components/supabase-setup-notice";
 
 export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ error?: string; message?: string }> };
 
 export default async function DashboardPage({ searchParams }: Props) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const params = await searchParams;
   const supabase = await createClient();
   const { data: authData } = await supabase.auth.getUser();

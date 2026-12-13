@@ -1,9 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import Link from "next/link";
+import SupabaseSetupNotice from "@/components/supabase-setup-notice";
 
 export const dynamic = "force-dynamic";
 
 export default async function LibraryPage() {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const supabase = await createClient();
   const { data: sets, error } = await supabase
     .from("study_sets")

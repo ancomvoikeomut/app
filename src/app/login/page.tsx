@@ -1,4 +1,6 @@
 import { signIn, signUp } from "@/app/actions";
+import SupabaseSetupNotice from "@/components/supabase-setup-notice";
+import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 
 type Props = {
   searchParams: Promise<{ error?: string; message?: string }>;
@@ -6,6 +8,8 @@ type Props = {
 
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   return (
     <div className="narrow">
       <div className="page-heading">

@@ -1,6 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import SupabaseSetupNotice from "@/components/supabase-setup-notice";
 import StudyQuestions, { type StudyQuestion } from "./study-questions";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +10,8 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ id: string }> };
 
 export default async function StudyPage({ params }: Props) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const { id } = await params;
   const supabase = await createClient();
   const { data: set, error: setError } = await supabase

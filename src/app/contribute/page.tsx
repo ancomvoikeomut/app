@@ -1,13 +1,17 @@
 import { submitContribution } from "@/app/actions";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/is-configured";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import SupabaseSetupNotice from "@/components/supabase-setup-notice";
 
 export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ error?: string }> };
 
 export default async function ContributePage({ searchParams }: Props) {
+  if (!isSupabaseConfigured()) return <SupabaseSetupNotice />;
+
   const params = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
