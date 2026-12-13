@@ -20,7 +20,7 @@ export default async function StudyPage({ params }: Props) {
   if (!set) notFound();
 
   const [{ data: questions, error: questionError }, { data: signedFile, error: fileError }] = await Promise.all([
-    supabase.from("questions").select("id,type,prompt,options,answer_key,rubric,explanation").eq("study_set_id", set.id).order("created_at"),
+    supabase.from("questions").select("id,type,prompt,options,rubric").eq("study_set_id", set.id).order("created_at"),
     supabase.storage.from("study-outlines").createSignedUrl(set.document_path, 300),
   ]);
   if (questionError) throw new Error(`Không tải được câu hỏi: ${questionError.message}`);
@@ -31,9 +31,7 @@ export default async function StudyPage({ params }: Props) {
     type: question.type,
     prompt: question.prompt,
     options: Array.isArray(question.options) ? question.options as string[] : [],
-    answerKey: question.answer_key,
     rubric: question.rubric,
-    explanation: question.explanation,
   }));
 
   return (

@@ -60,6 +60,68 @@ export async function signOut() {
   redirect("/");
 }
 
+export async function checkQuestionAnswer(data: FormData) {
+  const questionId = formString(data, "question_id");
+  const selectedAnswer = formString(data, "answer");
+  if (!questionId || !selectedAnswer) {
+    return { error: "Chọn một đáp án trước khi kiểm tra." };
+  }
+
+  const supabase = await createClient();
+  const { data: question, error: questionError } = await supabase
+    .from("questions")
+    .select("type,answer_key,explanation,study_set_id,options")
+    .eq("id", questionId)
+    .maybeSingle();
+  if (questionError) return { error: questionError.message };
+  if (!question || question.type !== "multiple_choice") {
+    return { error: "Không tìm thấy câu hỏi trắc nghiệm." };
+  }
+
+  const { data: studySet, error: setError } = await supabase
+    .from("study_sets")
+    .select("status")
+    .eq("id", question.study_set_id)
+    .maybeSingle();
+  if (setError) return { error: setError.message };
+  if (studySet?.status !== "published") {
+    return { error: "Câu hỏi này chưa được xuất bản." };
+  }
+  if (!Array.isArray(question.options) || !question.options.includes(selectedAnswer)) {
+    return { error: "Lựa chọn không hợp lệ." };
+  }
+
+  return {
+    correct: selectedAnswer === question.answer_key,
+    answerKey: question.answer_key,
+    explanation: question.explanation,
+  };
+}
+
+export async function revealFlashcard(data: FormData) {
+  const questionId = formString(data, "question_id");
+  if (!questionId) return { error: "Không tìm thấy flashcard." };
+
+  const supabase = await createClient();
+  const { data: question, error: questionError } = await supabase
+    .from("questions")
+    .select("type,answer_key,study_set_id")
+    .eq("id", questionId)
+    .maybeSingle();
+  if (questionError) return { error: questionError.message };
+  if (!question || question.type !== "flashcard") return { error: "Không tìm thấy flashcard." };
+
+  const { data: studySet, error: setError } = await supabase
+    .from("study_sets")
+    .select("status")
+    .eq("id", question.study_set_id)
+    .maybeSingle();
+  if (setError) return { error: setError.message };
+  if (studySet?.status !== "published") return { error: "Flashcard này chưa được xuất bản." };
+
+  return { answer: question.answer_key || "" };
+}
+
 export async function submitContribution(data: FormData) {
   const supabase = await createClient();
   const { data: authData, error: authError } = await supabase.auth.getUser();
